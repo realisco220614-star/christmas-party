@@ -1,0 +1,87 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        // 새 방 만들기 / 내 방 닫기 / 하루 지난 방 정리·재사용만 방 통째로 쓸 수 있다
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || (data.child('hostUid').val() === auth.uid && !newData.exists()) || (data.child('createdAt').val() < now - 86400000 && (!newData.exists() || newData.child('hostUid').val() === auth.uid)))",
+        ".validate": "$code.matches(/^[0-9]{4}$/) && newData.hasChildren(['hostUid', 'createdAt', 'settings', 'state'])",
+        "hostUid": { ".read": "auth != null" },
+        "createdAt": { ".read": "auth != null", ".validate": "newData.val() <= now" },
+        "settings": {
+          ".read": "auth != null",
+          ".write": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid && newData.exists()"
+        },
+        "state": {
+          ".read": "auth != null",
+          ".write": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid && newData.exists()"
+        },
+        // 비밀 번호·카드 번호: 본인과 선생님만 읽는다
+        "assign": {
+          ".read": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid",
+          ".write": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid",
+          "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        },
+        // 이름 잠금: 먼저 잡은 한 명만. 본인이나 선생님만 풀 수 있다
+        "seats": {
+          ".read": "auth != null",
+          ".write": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid",
+          "$idx": {
+            ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid && root.child('rooms/' + $code + '/settings/names/' + $idx).exists()) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))",
+            ".validate": "newData.isString()"
+          }
+        },
+        "players": {
+          ".read": "auth != null",
+          ".write": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/hostUid').exists()",
+            ".validate": "newData.hasChildren(['idx', 'name', 'online']) && newData.parent().parent().child('seats/' + newData.child('idx').val()).val() === $uid",
+            "idx": { ".validate": "newData.isNumber()" },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "online": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "input": {
+          ".read": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/players/' + $uid).exists()",
+            "gid": { ".validate": "newData.isNumber()" },
+            "taps": { ".validate": "newData.isNumber()" },
+            "seq": { ".validate": "newData.isNumber()" },
+            "ct": { ".validate": "newData.isNumber()" },
+            "at": { ".validate": "newData.val() === now" },
+            "act": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "$other": { ".validate": false }
+          }
+        },
+        "quiz": {
+          ".write": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid && !newData.exists()",
+          "$stage": {
+            // 투표 여부만. 무엇을 골랐는지는 어디에도 남지 않는다
+            "voted": {
+              ".read": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid",
+              "$uid": {
+                ".read": "auth != null && auth.uid === $uid",
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true && root.child('rooms/' + $code + '/players/' + $uid).exists() && root.child('rooms/' + $code + '/state/phase').val() === 'quiz' && root.child('rooms/' + $code + '/state/stage').val() + '' === $stage"
+              }
+            },
+            // 집계: 투표 표시와 한 번에, 한 사람당 O나 X 하나만 +1. 결과 공개 전에는 선생님도 못 읽는다
+            "count": {
+              ".read": "root.child('rooms/' + $code + '/hostUid').val() === auth.uid && (root.child('rooms/' + $code + '/state/phase').val() !== 'quiz' || root.child('rooms/' + $code + '/state/stage').val() + '' !== $stage)",
+              "o": {
+                ".write": "auth != null && root.child('rooms/' + $code + '/state/phase').val() === 'quiz' && !root.child('rooms/' + $code + '/quiz/' + $stage + '/voted/' + auth.uid).exists() && newData.parent().parent().child('voted/' + auth.uid).val() === true && newData.parent().child('x').val() === data.parent().child('x').val()",
+                ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+              },
+              "x": {
+                ".write": "auth != null && root.child('rooms/' + $code + '/state/phase').val() === 'quiz' && !root.child('rooms/' + $code + '/quiz/' + $stage + '/voted/' + auth.uid).exists() && newData.parent().parent().child('voted/' + auth.uid).val() === true && newData.parent().child('o').val() === data.parent().child('o').val()",
+                ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
