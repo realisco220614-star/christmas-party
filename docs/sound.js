@@ -19,7 +19,7 @@ const SFX={
  win:t=>[523,659,784,1047,784,1047].forEach((f,i)=>t(f,i===5?.7:.18,{after:i*.12,v:.22})),
  lose:t=>[392,349,311,247].forEach((f,i)=>t(f,i===3?.7:.24,{after:i*.2,v:.18})),
  mark:(t,_,n)=>t(SCALE[Math.min(n,13)],.18,{v:.16}),                       // 썰매 10%마다
- ding:t=>{t(1319,1.1,{type:'sine',v:.3});t(2637,.8,{type:'sine',v:.12});t(3950,.4,{type:'sine',v:.05})},
+ ding:t=>{t(1319,.45,{type:'sine',v:.3});t(2637,.35,{type:'sine',v:.12});t(3950,.2,{type:'sine',v:.05})},
  fake:t=>{t(700,.18,{type:'sine',v:.22,to:320});t(420,.2,{type:'sine',v:.18,after:.14,to:760})},
  note:(t,_,n)=>t(SCALE[(n-1)%14],.25,{v:.22}),
  drop:(t,z)=>{t(150,.16,{type:'sine',v:.35,to:70});z(.08,900,.15)},

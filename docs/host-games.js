@@ -5,8 +5,8 @@
    pub(): 태블릿에 공개하는 상태 / assign(i): 그 학생에게만 보내는 값 */
 const TUNE={
  tapPerKid:160, tapSec:20,
- bellFake:.5,            // 2번째 판부터 가짜 종이 끼어들 확률
- bellWindow:.6,          // 종이 빛난 뒤 눌러야 하는 시간(초)
+ bellFake:.85,           // 한 판에 가짜가 나올 확률(나오면 1~3번 이어서)
+ bellWindow:.5,          // 종이 빛난 뒤 눌러야 하는 시간(초)
  lateGrace:.5,           // 늦게 도착한 입력을 기다려 주는 시간(초). 판정은 누른 시각으로 한다
  orderSec:20,
  // 탑: 흔들리는 속도(rad/s)와 층마다 빨라지는 정도. 지금 값이면 18명이 성공할 확률이 약 70%
@@ -32,15 +32,15 @@ tap(A,B){const goal=Math.round(A.length*TUNE.tapPerKid),dur=TUNE.tapSec;return{d
  upd(){const p=Math.min(1,this.n/goal);$('gb').style.width=p*100+'%';$('sl').style.left=`calc(${p*100}% - ${p*110}px)`;$('gn').textContent=`${this.n} / ${goal}`;$('gs').textContent=this.fl>0?'시간 초과! 하트 1개를 잃었어요. 다시!':''}}},
 
 bell(A,B){const need=Math.ceil(A.length*.8-1e-9),W=TUNE.bellWindow*1000;return{dur:0,maxL:3,goal:`종이 빛나면 ${TUNE.bellWindow}초 안에 ${need}명 이상 · 3번 성공하면 클리어`,art:bell(),
- rules:[`종이 반짝 빛나면 ${TUNE.bellWindow}초 안에 버튼을 딱 한 번만 눌러요`,'가끔 눈사람·별·트리가 대신 반짝여요. 속아서 누르면 실패!',`미리 누르거나 여러 번 눌러도 실패! 성공이 ${need}명보다 적으면 하트 1개를 잃어요`],
+ rules:[`종이 반짝 빛나면 ${TUNE.bellWindow}초 안에 버튼을 딱 한 번만 눌러요`,'눈사람·별·트리가 자꾸 대신 반짝여요. 속아서 누르면 실패!',`미리 누르거나 여러 번 눌러도 실패! 성공이 ${need}명보다 적으면 하트 1개를 잃어요`],
  init(){this.lives=3;this.ok=0;this.p=new Set();this.e=new Set();this.d=new Set();this.begin()},
- begin(){this.n=0;this.wait(rnd(1.2,2.2))},
- wait(w){this.ph='wait';this.fk=++this.n>1&&Math.random()<TUNE.bellFake?1+Math.floor(Math.random()*3):0;this.had=!!this.fk;this.pt=0;this.w=w;this.waitAt=now();this.ringAt=Infinity;this.p.clear();this.e.clear();this.d.clear()},
+ begin(){this.wait(rnd(1.2,2.2))},
+ wait(w){this.ph='wait';this.fq=Math.random()<TUNE.bellFake?shuffle([1,2,3]).slice(0,1+Math.floor(Math.random()*3)):[];this.had=this.fq.length>0;this.pt=0;this.w=w;this.waitAt=now();this.ringAt=Infinity;this.p.clear();this.e.clear();this.d.clear()},
  tick(dt){this.pt+=dt;
   if(this.ph==='wait'){if(this.pt>=this.w){this.pt=0;
-   if(this.fk){this.ph='fake';sfx('fake');for(const i of B)if(Math.random()<.02)this.e.add(i);return}
-   this.ph='ring';this.ringAt=now();sfx('ding');this.sch=[...B].map(i=>({i,d:Math.random()<.95?rnd(.18,.58):9}))}}
-  else if(this.ph==='fake'){if(this.pt>=.9){this.ph='wait';this.fk=0;this.pt=0;this.w=rnd(.7,1.6)}}
+   if(this.fq.length){this.fk=this.fq.pop();this.ph='fake';sfx('fake');for(const i of B)if(Math.random()<.01)this.e.add(i);return}
+   this.ph='ring';this.ringAt=now();sfx('ding');this.sch=[...B].map(i=>({i,d:Math.random()<.95?rnd(.18,TUNE.bellWindow-.02):9}))}}
+  else if(this.ph==='fake'){if(this.pt>=.9){this.ph='wait';this.pt=0;this.w=rnd(.5,1.5)}}
   else if(this.ph==='ring'||this.ph==='check'){for(const s of this.sch)if(this.pt>=s.d&&s.d<TUNE.bellWindow&&!this.e.has(s.i))this.p.add(s.i);
    if(this.ph==='ring'&&this.pt>=TUNE.bellWindow)this.ph='check';
    if(this.pt>=TUNE.bellWindow+TUNE.lateGrace){this.last=this.p.size>=need;if(this.last){this.ok++;sfx('good')}else this.lives--;this.ph='res';this.pt=0}}
