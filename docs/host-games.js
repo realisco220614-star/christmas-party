@@ -3,7 +3,7 @@
    input(i,m): 학생 i의 입력. m = {act, taps(새로 늘어난 탭 수), k(누른 횟수), t(누른 시각, 서버 시계 ms)}
    pub(): 태블릿에 공개하는 상태 / assign(i): 그 학생에게만 보내는 값 */
 const TUNE={
- tapPerKid:75, tapSec:20,
+ tapPerKid:160, tapSec:20,
  bellWindow:.6,          // 종이 빛난 뒤 눌러야 하는 시간(초)
  lateGrace:.5,           // 늦게 도착한 입력을 기다려 주는 시간(초). 판정은 누른 시각으로 한다
  orderSec:20,
