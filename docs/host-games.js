@@ -11,7 +11,7 @@ const TUNE={
  stackMiss:40, stackLean:35, stackSwing:130, stackSpeed:1.6, stackSpeedUp:.04, stackWait:6,
  iceSec:8,
  memoShow:8, memoFill:75,   // 36장을 한 장씩 차례로 채우므로 한 장에 약 2초
- bossPerKid:70, bossSec:40, bossGrace:.5         // 빨간불 뒤 봐주는 시간(초)
+ bossPerKid:160, bossSec:40, bossGrace:.5         // 빨간불 뒤 봐주는 시간(초)
 };
 // 한 명씩 차례로 하는 게임의 제한 시간: 18명 기준 시간을 참가 인원에 비례해 맞춘다
 const byN=(sec,n,min)=>Math.max(min,Math.round(sec*n/18));
@@ -138,7 +138,7 @@ memo(A,B){const N=A.length,C=N*2,SH=TUNE.memoShow;return{dur:SH+byN(TUNE.memoFil
 
 boss(A,B){const HP=Math.round(A.length*TUNE.bossPerKid);return{dur:TUNE.bossSec,grace:.3,maxL:3,goal:`${TUNE.bossSec}초 안에 눈괴물 체력 ${HP}을 0으로 · 멈춤 신호에 던지면 하트 1개`,art:monster(),
  rules:['초록불 "던져!"일 때 버튼을 눌러 눈덩이를 던져요','빨간불 "멈춰!"가 켜지고 잠깐 뒤에도 던지면 하트를 잃어요','신호를 잘 보고 다 함께 멈춰요'],
- init(){this.lives=3;this.hp=HP;this.begin();this.b=[...B].map(()=>({r:rnd(2.3,3.3),re:.2,a:Math.random()}));this.hit=0;this.oops=0},
+ init(){this.lives=3;this.hp=HP;this.begin();this.b=[...B].map(()=>({r:rnd(.033,.047)*TUNE.bossPerKid,re:.2,a:Math.random()}));this.hit=0;this.oops=0},
  begin(){this.seg=[];this.light(true,rnd(3,4.5))},
  light(go,len){this.go=go;this.lt=0;this.len=len;this.seg.unshift({go,at:now(),pen:false});this.seg.length=Math.min(this.seg.length,4)},
  // 도착이 늦어도 누른 순간의 신호등 색으로 판정한다
