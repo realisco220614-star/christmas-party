@@ -11,12 +11,12 @@
 :root{color-scheme:light;--gd:#f6c12c;--rd:#d93a32;--gn:#2fbf6e}
 *{box-sizing:border-box;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:#f4f1ea;color:#1b2b23;font:19px/1.5 'Noto Sans KR',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body{margin:0;background:#06163f;color:#fff;font:19px/1.5 'Noto Sans KR',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:4px solid #2f7fc4;outline-offset:3px}
-#me{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px 18px;font-family:Jua;font-size:20px;color:#5d6b63}
+#me{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px 18px;font-family:Jua;font-size:20px;color:#fff;text-shadow:0 2px 4px #000a;z-index:2}
 #rb{border:0;background:none;padding:12px 18px;margin:-12px -18px;font:inherit}
-#pad{min-height:100%;padding:56px 20px 28px;max-width:640px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;text-align:center}
+#pad{position:relative;z-index:1;min-height:100%;padding:56px 20px 28px;max-width:640px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;text-align:center}
 .pbig{width:min(300px,72vw);min-width:230px;aspect-ratio:1;border-radius:50%;border:0;background:var(--rd);color:#fff;font:64px Jua,sans-serif;box-shadow:0 10px 0 #8e1d18}
 .pbig:active{transform:translateY(5px);box-shadow:0 5px 0 #8e1d18}
 .pbig.gold{background:var(--gd);color:#3a2a00;box-shadow:0 10px 0 #a37a00}.pbig.gold:active{box-shadow:0 5px 0 #a37a00}
@@ -27,8 +27,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7fc4;outline-offse
 .pnote{margin:0;font-size:21px}
 .pmsg b{display:block;font:400 44px/1.25 Jua,sans-serif}
 .pmsg{font-size:21px}.pmsg svg{width:150px}
-.pcd{font-family:Jua;font-size:220px;line-height:1;color:var(--rd)}
-.pnum small{font-size:21px}.pnum b{display:block;font:400 130px/1 Jua,sans-serif;color:var(--rd)}
+.pcd{font-family:Jua;font-size:220px;line-height:1;color:var(--gd);text-shadow:0 8px 0 #0006}
+.pnum small{font-size:21px}.pnum b{display:block;font:400 130px/1 Jua,sans-serif;color:var(--gd)}
 .pox{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%}
 .pox button{aspect-ratio:1;border-radius:28px;border:0;font:120px Jua,sans-serif;color:#fff}
 .pox .o{background:var(--rd);box-shadow:0 8px 0 #8e1d18}.pox .x{background:#2f7fc4;box-shadow:0 8px 0 #1d5688}
@@ -36,6 +36,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7fc4;outline-offse
 .q{font:400 32px/1.35 Jua,sans-serif;margin:0;word-break:keep-all}
 .card{width:100%;max-width:440px;display:grid;gap:10px}
 .pkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pkeys button,.nmg button{color:#1b2b23;text-shadow:none}
 .pkeys button{aspect-ratio:1.25;border-radius:16px;border:3px solid #d9d2c3;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #d9d2c3}
 .pkeys button:active{transform:translateY(3px);box-shadow:none}
 .pkeys button:disabled{opacity:.4}
@@ -45,8 +46,8 @@ form h1{font:400 38px/1.2 Jua,sans-serif;margin:0}
 form input{font:400 72px Jua,sans-serif;width:260px;text-align:center;letter-spacing:.1em;padding:8px;border:4px solid #cfc7b5;border-radius:20px;background:#fff;color:#1b2b23;user-select:text;-webkit-user-select:text}
 .btn{font:28px Jua,sans-serif;background:var(--rd);color:#fff;border:0;border-radius:18px;padding:12px 40px;min-height:64px;box-shadow:0 5px 0 #8e1d18}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8e1d18}
-.link{background:none;border:0;text-decoration:underline;font-size:17px;min-height:44px;color:#5d6b63}
-.err{color:#b3261e;margin:0;min-height:1.5em}
+.link{background:none;border:0;text-decoration:underline;font-size:17px;min-height:44px;color:#fff}
+.err{color:#ffc2bb;margin:0;min-height:1.5em}
 .nmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;width:100%}
 .nmg button{font:26px Jua,sans-serif;min-height:68px;border-radius:16px;border:3px solid #d9d2c3;background:#fff;box-shadow:0 4px 0 #d9d2c3;overflow-wrap:anywhere}
 .nmg button:active{transform:translateY(3px);box-shadow:none}
@@ -59,14 +60,37 @@ form input{font:400 72px Jua,sans-serif;width:260px;text-align:center;letter-spa
 @media(min-aspect-ratio:1/1){.st0{background-image:url(img/title.webp)}}
 .st1{position:relative;z-index:1;display:grid;gap:26px;justify-items:center;width:100%;max-width:460px}
 .st1 .logo{font-size:clamp(52px,13vw,92px)}
-.st1 form{background:#fdfbf6;border-radius:28px;padding:24px 20px;box-shadow:0 10px 0 #0003}
+.st1 form .err{color:#b3261e}.st1 form{color:#1b2b23;text-shadow:none;background:#fdfbf6;border-radius:28px;padding:24px 20px;box-shadow:0 10px 0 #0003}
 .st1 form .err:empty{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-height:760px){.pcd{font-size:150px}.pkeys svg{height:42px;width:42px}#pad{gap:12px}}
 .pkeys button svg{width:min(100px,72%);height:auto}
+/* 스테이지 배경. 세로 화면에서는 장식이 있는 왼쪽을, 가로 화면에서는 가운데를 보여 준다 */
+#bg{position:fixed;inset:0;background:#06163f 0 100%/cover}
+#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(#00103a66,#00103a99 45%,#00103a4d)}
+#bg.wide{background-position:50% 100%}
+#bg.ttl{background-image:url(img/title-tablet.webp)}
+@media(min-aspect-ratio:1/1){#bg.ttl{background-image:url(img/title.webp)}}
+@media(min-aspect-ratio:1/1){#bg{background-position:50% 100%}}
+.pmsg,.pnote,.pnum,.q{text-shadow:0 2px 5px #000c}
+.pnote{background:#00103ab3;border-radius:99px;padding:5px 20px}.pnote:empty{display:none}
+.fin{margin-top:46vh}
+@media(max-height:760px){.pbig{width:min(260px,72vw)}}
+.pbig,.pox button,.btn{text-shadow:none}
+.pbig,.pox button{outline:6px solid #ffffff2e;outline-offset:6px}
+.pmsg svg,.deco svg{filter:drop-shadow(0 8px 10px #0006)}
+.pmsg svg{display:block;margin:0 auto 10px}
+.deco svg{display:block;height:min(150px,15vh);width:auto}
+@media(max-height:820px){.deco{display:none}}
+/* 눈은 기다리는 화면에서만 내린다(게임 중에는 태블릿을 가볍게) */
+#bg i{display:none;position:absolute;top:-4%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:fall var(--d) linear var(--w) infinite}
+#bg.snow i{display:block}
+@keyframes fall{to{transform:translate(24px,112vh)}}
+@media(prefers-reduced-motion:reduce){#bg.snow i{display:none}}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <div id="me"></div>
 <main id="pad"><div class="pmsg"><b>연결하는 중…</b></div></main>
 <script src="vendor/firebase-app-compat.js"></script>
@@ -79,6 +103,11 @@ const SAVED='xmas-coop-code',pad=$('pad');
 let db,uid,R=null,code='',set=null,seats={},me,st=null,asg=null,voted=false,votedAt=-1,votedRef=null;
 let inp={gid:0,taps:0,seq:0,act:''},sent=0;      // 내 입력 칸
 let key='',subs=[],lock={},stopAt=0,picking=false;
+// 배경: 화면이 바뀔 때만 갈아 끼운다. 다음 스테이지 그림은 미리 받아 둔다
+$('bg').innerHTML=Array.from({length:12},(_,i)=>`<i style="--x:${(i*37+5)%100}%;--s:${4+i%4*2}px;--d:${7+i%5*1.6}s;--w:-${i*1.3}s"></i>`).join('');
+let bgKey='',bgGot=-1;
+function scene(n,snow){const k=n+snow;if(k===bgKey)return;bgKey=k;const b=$('bg');b.style.backgroundImage=n==='title-tablet'?'':`url(img/${n}.webp)`;b.className=(snow?'snow':'')+(n==='ending'?' wide':n==='title-tablet'?' wide ttl':'')}
+const ART=[sleigh,bell,star,gift,flake,gift,monster],deco=()=>`<div class="deco">${ART[st.stage]()}</div>`;
 const has=(a,i)=>Object.values(a||{}).includes(i);
 const msg=(b,t='',svg='')=>`<div class="pmsg">${svg}<b>${b}</b>${t}</div>`;
 const html=(k,h)=>{if(key===k)return false;key=k;pad.innerHTML=h;return true};
@@ -153,61 +182,64 @@ let chg=0;$('me').addEventListener('click',e=>{if(!e.target.closest('#rb'))retur
 /* ---------- 화면 ---------- */
 function draw(){
  if(!R||!set||!st)return;
+ const sg=Math.min(st.stage,6);if(bgGot!==sg){bgGot=sg;preload([`stage${sg+1}`,sg<6?`stage${sg+2}`:'ending'])}
+ scene(st.phase==='lobby'||!me?'title-tablet':st.phase==='end'?'ending':`stage${sg+1}`,!me||!['count','play','quiz'].includes(st.phase));
  const rb=`<button id="rb">${Date.now()-chg<3000?'한 번 더 누르면 방 바꾸기':'방 '+code}</button>`;
  $('me').innerHTML=me?`<span>${esc(me.name)}</span>${rb}`:`<span></span>${rb}`;
  if(me===undefined)return;
- if(!me){html('pick'+JSON.stringify([seats,set.names]),`<p class="q">내 이름을 골라요</p><div class="nmg">${set.names.map((n,i)=>`<button data-act="n${i}" ${seats[i]?'disabled':''}>${esc(n)}</button>`).join('')}</div><p>하던 친구는 원래 내 이름을 골라요. 잠겨 있으면 5초쯤 기다려요</p><p class="err" id="perr" role="alert"></p>`);return}
+ if(!me){html('pick'+JSON.stringify([seats,set.names]),`<p class="q">내 이름을 골라요</p><div class="nmg">${set.names.map((n,i)=>`<button data-act="n${i}" ${seats[i]?'disabled':''}>${esc(n)}</button>`).join('')}</div><p class="pnote" style="font-size:17px">하던 친구는 원래 내 이름을 골라요. 잠겨 있으면 5초쯤 기다려요</p><p class="err" id="perr" role="alert"></p>`);return}
  const s=STAGES[Math.min(st.stage,6)];
  if(st.phase==='quiz')watchVote();
  switch(st.phase){
  case 'lobby':html('lobby',msg('들어왔어요!','선생님이 시작할 때까지 기다려요',star())+`<button class="link" id="unb" data-act="un">이름을 잘못 골랐어요</button>`);break;
- case 'board':html('board'+st.stage,msg('선생님 화면을 봐요!','다음 스테이지: '+s.name));break;
- case 'intro':html('intro'+st.stage,msg(s.name,'곧 시작해요. 준비!'));break;
+ case 'board':html('board'+st.stage,msg('선생님 화면을 봐요!','다음 스테이지: '+s.name,snowman()));break;
+ case 'intro':html('intro'+st.stage,msg(s.name,'곧 시작해요. 준비!',ART[sg]()));break;
  case 'count':sync();html('count','<div class="pcd" id="pcd"></div>');text('pcd',String(st.cd||1));break;
  case 'play':sync();play(st.game||{});break;
- case 'result':html('res'+st.res?.win,msg(st.res?.win?'클리어!':'아깝다!','선생님 화면을 봐요',st.res?.win?star():''));break;
- case 'quiz':if(votedAt!==st.stage)html('qw',msg('진실게임'));
-  else if(voted)html('voted',msg('투표 완료','내가 고른 답은 나만 알아요'));
+ case 'result':html('res'+st.res?.win,msg(st.res?.win?'클리어!':'아깝다!','선생님 화면을 봐요',st.res?.win?star():snowman()));break;
+ case 'quiz':if(votedAt!==st.stage)html('qw',msg('진실게임','',mtree()));
+  else if(voted)html('voted',msg('투표 완료','내가 고른 답은 나만 알아요',star()));
   else html('quiz'+st.stage+set.qs[st.stage],`<p class="q">${esc(set.qs[st.stage])}</p><div class="pox"><button class="o" data-act="o" aria-label="O">O</button><button class="x" data-act="x" aria-label="X">X</button></div>`);break;
- case 'reveal':html('reveal',msg('결과 발표','화면을 봐요!'));break;
- case 'draw':{const g=st.gotGift?.[me.idx];g!=null?html('gift',msg('선물 당첨!','메리 크리스마스',gift())):html('draw',msg('두근두근…','선물 추첨 중'));break}
- default:html('end',msg('메리 크리스마스!','모두 수고했어요',mtree()))}}
+ case 'reveal':html('reveal',msg('결과 발표','화면을 봐요!',bell()));break;
+ case 'draw':{const g=st.gotGift?.[me.idx];g!=null?html('gift',msg('선물 당첨!','메리 크리스마스',gift())):html('draw',msg('두근두근…','선물 추첨 중',gift()));break}
+ default:html('end',`<div class="fin">${msg('메리 크리스마스!','모두 수고했어요')}</div>`)}}
 
 function watchVote(){const s=st.stage;if(votedRef?.stage===s)return;if(votedRef)votedRef.off();
  votedAt=-1;votedRef=R.child(`quiz/${s}/voted/${uid}`);votedRef.stage=s;votedRef.on('value',v=>{voted=v.exists();votedAt=s;draw()})}
 
 function play(g){
  const i=me.idx,k='play'+st.gid+g.key,mine=asg&&asg.gid===st.gid?asg:null;
- if(['order','stack','memo'].includes(g.key)&&!mine){html(k+'x',msg('이번 게임은 응원!','다음 게임부터 함께해요'));return}
+ if(['order','stack','memo'].includes(g.key)&&!mine){html(k+'x',msg('이번 게임은 응원!','다음 게임부터 함께해요',snowman()));return}
  switch(g.key){
- case 'tap':html(k,'<button class="pbig" data-act="t">톡!</button><p class="pnote" id="pm"></p>');text('pm',g.open?'내가 누른 횟수 '+inp.taps:'잠깐! 화면을 봐요');break;
- case 'bell':html(k,'<button class="pbig gold" data-act="r">딩!</button><p class="pnote" id="pm"></p>');
+ case 'tap':html(k,deco()+'<button class="pbig" data-act="t">톡!</button><p class="pnote" id="pm"></p>');text('pm',g.open?'내가 누른 횟수 '+inp.taps:'잠깐! 화면을 봐요');break;
+ case 'bell':html(k,deco()+'<button class="pbig gold" data-act="r">딩!</button><p class="pnote" id="pm"></p>');
   text('pm',has(g.e,i)?'너무 빨랐어요! 이번 판은 실패':has(g.d,i)?'여러 번 눌렀어요! 이번 판은 실패':has(g.p,i)?'눌렀어요! 또 누르면 안 돼요':'큰 화면을 봐요! 진짜 종이 빛날 때 딱 한 번만');break;
  case 'order':html(k,`<div class="pnum"><small>내 비밀 번호</small><b>${mine.num}</b></div><button class="pbig md" id="ob" data-act="g">내 차례!</button><p class="pnote" id="pm"></p>`);
   $('ob').disabled=g.fl||mine.pos<g.cur;text('pm',g.fl?'순서가 엉켰어요. 처음부터!':mine.pos<g.cur?'잘했어요!':'지금 누를 번호 '+g.next);break;
- case 'stack':{const h=g.end?msg('앗!','화면을 봐요'):mine.pos<g.turn?msg('내 선물 성공!','탑에 올라갔어요',gift())
+ case 'stack':{const h=g.end?msg('앗!','화면을 봐요',snowman()):mine.pos<g.turn?msg('내 선물 성공!','탑에 올라갔어요',gift())
    :mine.pos===g.turn?msg('내 차례!','가운데 왔을 때 눌러요')+`<button class="pbig gold md" data-act="d" data-t="${g.turn}" ${g.rdy?'':'disabled'}>떨어뜨<br>리기!</button>`
-   :msg('기다려요',`내 순서: ${mine.pos+1}번째`)+`<p class="pnote">지금은 ${g.turn+1}번째 친구 차례</p>`;html(k+h,h);break}
- case 'ice':{html(k,'<button class="pbig md" id="ib" data-act="i"></button><p class="pnote" id="pm"></p>');const on=has(g.up,i);
+   :msg('기다려요',`내 순서: ${mine.pos+1}번째`,snowman())+`<p class="pnote">지금은 ${g.turn+1}번째 친구 차례</p>`;html(k+h,h);break}
+ case 'ice':{html(k,deco()+'<button class="pbig md" id="ib" data-act="i"></button><p class="pnote" id="pm"></p>');const on=has(g.up,i);
   $('ib').className='pbig md '+(on?'stop':'go');$('ib').disabled=g.ph!=='go';text('ib',on?'내려오기':'올라가기');text('pm',on?'나는 지금 얼음판 위에 있어요':'나는 지금 얼음판 밖에 있어요');break}
  case 'memo':{const cs=Object.values(mine.cards),f=cs.map(c=>g.fill[c]==='1');
-  if(g.ph==='show')html(k+'s',msg(`내 카드: ${cs.map(c=>c+1).join(', ')}번`,'화면에서 찾아 그림을 외워요!'));
+  if(g.ph==='show')html(k+'s',msg(`내 카드: ${cs.map(c=>c+1).join(', ')}번`,'화면에서 찾아 그림을 외워요!',star()));
   else{const cur=g.fill.indexOf('0'),left=cs.filter((c,j)=>!f[j]);
    if(!left.length)html(k+'done',msg('내 카드 완성!','친구들을 응원해요',star()));
-   else if(!left.includes(cur))html(k+'w'+left+'/'+cur,msg('기다려요',`내 카드: ${left.map(c=>c+1).join(', ')}번`)+`<p class="pnote">지금은 ${cur+1}번 카드 차례</p>`);
+   else if(!left.includes(cur))html(k+'w'+left+'/'+cur,msg('기다려요',`내 카드: ${left.map(c=>c+1).join(', ')}번`,snowman())+`<p class="pnote">지금은 ${cur+1}번 카드 차례</p>`);
    else html(k+'c'+cur,`<div class="card"><div class="pmsg"><b>내 차례! ${cur+1}번</b>어떤 그림이었나요?</div><div class="pkeys">${ICON.map((s,n)=>`<button data-act="c${cur}-${n}" aria-label="${ICN[n]}">${s()}</button>`).join('')}</div></div>`)}break}
- case 'boss':html(k,'<button class="pbig md" id="pb" data-act="t">던지기!</button><p class="pnote" id="pm"></p>');
+ case 'boss':html(k,deco()+'<button class="pbig md" id="pb" data-act="t">던지기!</button><p class="pnote" id="pm"></p>');
   if(g.go)stopAt=0;else if(!stopAt)stopAt=Date.now();
   $('pb').className='pbig md '+(g.go?'go':'stop');text('pm',(lock.oops||0)>Date.now()?'멈춤일 땐 참아요!':g.go?'지금 던져요!':'멈춰!')}}
 
-preload(['star','tree','bell','flake','gift','snowman']);
+scene('title-tablet',true);
+preload(['star','tree','bell','flake','gift','snowman','sleigh','monster']);
 keepAwake();
 connect().then(c=>{db=c.db;uid=c.uid;watchConnection(db,goOnline);
  const q=new URLSearchParams(location.search).get('r')||'',s=localStorage.getItem(SAVED)||'',ok=/^\d{4}$/;
  if(ok.test(q))return enter(q);if(!ok.test(s))return askCode();
  // 기억해 둔 방은 만든 지 12시간 안일 때만 바로 들어간다. 지난번 방에 갇히지 않게
  return db.ref(`rooms/${s}/createdAt`).get().then(t=>t.val()&&now()-t.val()<432e5?enter(s):askCode())})
- .catch(e=>{console.error(e);key='';html('err',msg('연결하지 못했어요','인터넷을 확인하고 새로고침해 주세요'))});
+ .catch(e=>{console.error(e);key='';scene('title-tablet',false);html('err',msg('연결하지 못했어요','인터넷을 확인하고 새로고침해 주세요'))});
 </script>
 </body>
 </html>
