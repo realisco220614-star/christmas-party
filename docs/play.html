@@ -135,7 +135,7 @@ function act(a,b){
  case 'tap':if(g.open){inp.taps++;text('pm','내가 누른 횟수 '+inp.taps)}break;
  case 'bell':if(!has(g.e,me.idx)&&!has(g.d,me.idx))send('r');break;
  case 'order':if(!g.fl&&asg&&asg.pos>=g.cur)send('g');break;
- case 'stack':if(asg&&g.rdy&&g.turn===asg.pos&&lock.k!==g.k){lock.k=g.k;b.disabled=true;send('d'+g.k)}break;
+ case 'stack':if(asg&&g.rdy&&g.turn===asg.pos&&lock.turn!==g.turn){lock.turn=g.turn;b.disabled=true;send('d'+g.turn)}break;
  case 'ice':if(g.ph==='go')send((has(g.up,me.idx)?'d':'u')+g.r);break;
  case 'memo':{const c=a.split('-')[0];if((lock[c]||0)>Date.now())break;lock[c]=Date.now()+800;send(a);
   const ks=b.parentNode.querySelectorAll('button');ks.forEach(e=>e.disabled=true);setTimeout(()=>ks.forEach(e=>e.disabled=false),800);break}
@@ -186,7 +186,7 @@ function play(g){
  case 'order':html(k,`<div class="pnum"><small>내 비밀 번호</small><b>${mine.num}</b></div><button class="pbig md" id="ob" data-act="g">내 차례!</button><p class="pnote" id="pm"></p>`);
   $('ob').disabled=g.fl||mine.pos<g.cur;text('pm',g.fl?'순서가 엉켰어요. 처음부터!':mine.pos<g.cur?'잘했어요!':'지금 누를 번호 '+g.next);break;
  case 'stack':{const h=g.end?msg('앗!','화면을 봐요'):mine.pos<g.turn?msg('내 선물 성공!','탑에 올라갔어요',gift())
-   :mine.pos===g.turn?msg(g.gold?'황금 선물!':'내 차례!',g.gold?'아래 선물 한가운데에 놓으면 보호막!':'가운데 왔을 때 눌러요')+`<button class="pbig gold md" data-act="d" data-k="${g.k}" ${g.rdy?'':'disabled'}>떨어뜨<br>리기!</button>`
+   :mine.pos===g.turn?msg('내 차례!','가운데 왔을 때 눌러요')+`<button class="pbig gold md" data-act="d" data-t="${g.turn}" ${g.rdy?'':'disabled'}>떨어뜨<br>리기!</button>`
    :msg('기다려요',`내 순서: ${mine.pos+1}번째`)+`<p class="pnote">지금은 ${g.turn+1}번째 친구 차례</p>`;html(k+h,h);break}
  case 'ice':{html(k,'<button class="pbig md" id="ib" data-act="i"></button><p class="pnote" id="pm"></p>');const on=has(g.up,i);
   $('ib').className='pbig md '+(on?'stop':'go');$('ib').disabled=g.ph!=='go';text('ib',on?'내려오기':'올라가기');text('pm',on?'나는 지금 얼음판 위에 있어요':'나는 지금 얼음판 밖에 있어요');break}

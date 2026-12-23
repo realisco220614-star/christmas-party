@@ -23,8 +23,6 @@ const SFX={
  fake:t=>{t(700,.18,{type:'sine',v:.22,to:320});t(420,.2,{type:'sine',v:.18,after:.14,to:760})},
  note:(t,_,n)=>t(SCALE[(n-1)%14],.25,{v:.22}),
  drop:(t,z)=>{t(150,.16,{type:'sine',v:.35,to:70});z(.08,900,.15)},
- gold:t=>[1047,1319,1568,2093].forEach((f,i)=>t(f,.3,{type:'sine',after:i*.07,v:.18})),
- shield:t=>{t(300,.3,{type:'sine',v:.25,to:900});t(900,.4,{type:'sine',v:.15,after:.2})},
  step:t=>t(600,.08,{type:'sine',v:.18,to:800}),
  crack:(t,z)=>{z(.4,2600,.5);t(120,.35,{type:'sawtooth',v:.12,to:50})},
  fog:t=>t(220,.9,{type:'sine',v:.2,to:140}),

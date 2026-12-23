@@ -29,7 +29,7 @@ const pic=(n,w=100,h=100,st='')=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true
 const sleigh=()=>pic('sleigh',120,100),bell=()=>pic('bell'),monster=()=>pic('monster'),dizzy=()=>pic('dizzy'),star=()=>pic('star'),
  mtree=()=>pic('tree'),flake=()=>pic('flake'),snowman=()=>pic('snowman'),gift=(old=false)=>pic('gift',100,100,old===true?'filter:grayscale(1)':'');
 const ICON=[star,mtree,bell,flake,gift,snowman], ICN=['별','트리','종','눈송이','선물','눈사람'];
-const OC=['#d93a32','#4fd08b','#69b7f2','#ffffff','#c46be0','#ff8a3d'];
+const OC=['#d93a32','#f6c12c','#69b7f2','#ffffff','#c46be0','#ff8a3d'];
 
 /* ---------- 시작 페이지 ---------- */
 const bulbs=()=>`<div class="bulbs" aria-hidden="true">${Array.from({length:17},(_,i)=>`<i class="tw${i%3}" style="--c:${['#ff5a4d','#f6c12c','#4fd08b','#69b7f2'][i%4]};--y:${Math.round(Math.sin(i%4/4*Math.PI)*16)}px"></i>`).join('')}</div>`;

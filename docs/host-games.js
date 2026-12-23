@@ -10,8 +10,7 @@ const TUNE={
  lateGrace:.5,           // 늦게 도착한 입력을 기다려 주는 시간(초). 판정은 누른 시각으로 한다
  orderSec:20,
  // 탑: 흔들리는 속도(rad/s)와 층마다 빨라지는 정도. 지금 값이면 18명이 성공할 확률이 약 70%
- stackMiss:40, stackLean:35, stackSwing:130, stackSpeed:1.7, stackSpeedUp:.045, stackWait:6,
- stackGold:12, stackShield:2,       // 황금 선물: 아래 선물에서 이만큼 안에 놓으면 보호막 +1, 최대 개수
+ stackMiss:40, stackLean:35, stackSwing:130, stackSpeed:1.6, stackSpeedUp:.04, stackWait:6,
  iceSec:8, fogCycle:2.6, fogOpen:.7, // 안개: 2.6초마다 끝의 0.7초 동안 걷힌다
  memoShow:8, memoFill:75, memoHint:2,   // 36장을 한 장씩 차례로 채우므로 한 장에 약 2초
  bossPerKid:150, bossSec:40, bossGrace:.5, bossRage:.3, bossWeak:.1, // 체력이 30% 아래면 분노, 10% 아래면 어질어질
@@ -77,43 +76,34 @@ order(A,B){const N=A.length,T=byN(TUNE.orderSec,N,8);return{dur:T,maxL:3,goal:`$
   const o=this.fl>0?'삐빅! 순서가 엉켰어요. 처음부터!':this.cur>=3?`${this.cur}콤보!`:'';if(this._k!==o){this._k=o;$('os').innerHTML=o?`<span class="${this.fl>0?'':'pop'}" style="--z:${Math.min(1.5,1+this.cur/36)}">${o}</span>`:''}}}},
 
 stack(A,B){const N=A.length;return{dur:0,maxL:1,goal:`${N}명이 한 명씩 선물 탑 쌓기 · 떨어뜨리거나 무너지면 바로 실패`,art:gift(),
- rules:['한 명씩 차례가 오면 흔들리는 선물을 떨어뜨려요','아래 선물에서 많이 벗어나거나 한쪽으로 기울면 무너져서 바로 실패!',`황금 선물을 아래 선물 한가운데에 놓으면 보호막 +1 (최대 ${TUNE.stackShield}개) · 실수를 한 번 막아 줘요`],
- init(){this.lives=1;this.ord=shuffle([...A]);this.turn=0;this.h=[];this.tt=0;this.ang=Math.random()*6;this.cool=.6;this.msg='준비…';this.plan=null;this.col=-2;this.end=0;this.at=now();this.rdy=Infinity;
-  // k = 떨어뜨린 횟수(보호막으로 다시 할 때 구분), sh = 보호막, gold = 황금 선물 차례
-  this.k=0;this.sh=0;this.slip=null;this.gold=new Set(N>2?shuffle(Array.from({length:N-2},(_,i)=>i+1)).slice(0,Math.max(1,Math.round(N/5))):[])},
+ rules:['한 명씩 차례가 오면 흔들리는 선물을 떨어뜨려요','아래 선물에서 많이 벗어나면 떨어져서 바로 실패!','한쪽으로 너무 기울게 쌓아도 탑이 무너져 실패!'],
+ init(){this.lives=1;this.ord=shuffle([...A]);this.turn=0;this.h=[];this.tt=0;this.ang=Math.random()*6;this.cool=.6;this.msg='준비…';this.plan=null;this.col=-2;this.end=0;this.at=now();this.rdy=Infinity},
  speed(){return TUNE.stackSpeed+this.h.length*TUNE.stackSpeedUp},
  x(back=0){return TUNE.stackSwing*Math.sin(this.ang-this.speed()*back)},
  top(){return this.h.length?this.h[this.h.length-1]:0},
- drop(x){const dx=x-this.top();this.tt=0;this.plan=null;this.cool=.8;this.rdy=Infinity;this.k++;this.slip=null;
-  if(Math.abs(dx)>=TUNE.stackMiss){if(this.sh)return this.guard(x);this.lives=0;this.msg='앗, 선물이 떨어졌어요!';this.fx=x;this.end=1.6;return}
-  this.h.push(x);
-  for(let i=0;i<this.h.length-1;i++){const up=this.h.slice(i+1),c=up.reduce((a,b)=>a+b,0)/up.length;if(Math.abs(c-this.h[i])>TUNE.stackLean){
-   if(this.sh){this.h.pop();return this.guard(x)}
-   this.col=i;this.lives=0;this.msg='와르르! 탑이 무너졌어요';this.end=1.6;return}}
-  const g=this.gold.has(this.turn)&&Math.abs(dx)<=TUNE.stackGold;this.turn++;
-  if(g&&this.sh<TUNE.stackShield){this.sh++;this.msg='황금 선물 성공! 보호막 +1'}else this.msg=g?'황금 선물 성공! 보호막은 이미 가득':'쌓았다!';
-  sfx(g?'gold':'drop');if(this.h.length>=N)this.st='win'},
- guard(x){this.sh--;this.slip=x;this.cool=1.4;this.msg='보호막이 막아 줬어요! 한 번 더!';sfx('shield')},
+ drop(x){const dx=x-this.top();this.tt=0;this.plan=null;this.cool=.8;this.rdy=Infinity;
+  if(Math.abs(dx)>=TUNE.stackMiss){this.lives=0;this.msg='앗, 선물이 떨어졌어요!';this.fx=x;this.end=1.6;return}
+  this.h.push(x);this.turn++;this.msg='쌓았다!';sfx('drop');
+  for(let i=0;i<this.h.length-1;i++){const up=this.h.slice(i+1),c=up.reduce((a,b)=>a+b,0)/up.length;if(Math.abs(c-this.h[i])>TUNE.stackLean){this.col=i;this.lives=0;this.msg='와르르! 탑이 무너졌어요';this.end=1.6;return}}
+  if(this.h.length>=N)this.st='win'},
  tick(dt){if(this.end>0){this.end-=dt;if(this.end<=0)this.st='lose';return}
   this.ang+=dt*this.speed();this.at=now();this.cool-=dt;if(this.cool>0)return;if(this.rdy===Infinity)this.rdy=this.at;this.tt+=dt;
   if(B.has(this.ord[this.turn])||this.away?.(this.ord[this.turn])){if(!this.plan)this.plan={w:rnd(.5,1.8),tol:Math.random()<.02?999:rnd(3,17)};if(this.tt>=this.plan.w&&Math.abs(this.x()-this.top())<this.plan.tol)return this.drop(this.x())}
   if(this.tt>=TUNE.stackWait)this.drop(this.x())},
  // 신호가 오는 동안 상자가 움직인 만큼 되돌려, 학생이 누른 순간의 위치에 떨어뜨린다
- input(i,m){if(this.end>0||m.act!=='d'+this.k||this.ord[this.turn]!==i||this.rdy===Infinity)return;this.drop(this.x((this.at-Math.max(m.t,this.rdy))/1000))},
- pub(){return{turn:this.turn,k:this.k,gold:this.gold.has(this.turn),rdy:this.rdy!==Infinity,end:this.end>0}},
+ input(i,m){if(this.end>0||m.act!=='d'+this.turn||this.ord[this.turn]!==i||this.rdy===Infinity)return;this.drop(this.x((this.at-Math.max(m.t,this.rdy))/1000))},
+ pub(){return{turn:this.turn,rdy:this.rdy!==Infinity,end:this.end>0}},
  assign(i){return{pos:this.ord.indexOf(i)}},
  main(){return`<div class="stackbox"><svg viewBox="-200 0 400 430" id="stk"></svg></div><div class="say" id="sts"></div>`},
- upd(){const n=this.h.length,sh=Math.max(0,n-9)*26,y0=420+sh,box=(x,y,k,r=0)=>{const au=this.gold.has(k);return`<g transform="translate(${x-35} ${y}) rotate(${r} 35 13)"><rect width="70" height="26" rx="3" fill="${au?'#ffc400':OC[k%OC.length]}" stroke="${au?'#fff7c2':'#0e2236'}" stroke-width="${au?3:2}"/><rect x="31" width="8" height="26" fill="${au?'#fff':'#f6c12c'}"/>${au?'<text x="16" y="19" text-anchor="middle" font-size="17" fill="#fff">★</text><text x="54" y="19" text-anchor="middle" font-size="17" fill="#fff">★</text>':''}</g>`};
+ upd(){const n=this.h.length,sh=Math.max(0,n-9)*26,y0=420+sh,box=(x,y,c,r=0)=>`<g transform="translate(${x-35} ${y}) rotate(${r} 35 13)"><rect width="70" height="26" rx="3" fill="${c}" stroke="#0e2236" stroke-width="2"/><rect x="31" width="8" height="26" fill="#f6c12c"/></g>`;
   let g=`<rect x="-200" y="${y0}" width="400" height="40" fill="#f3f8fc"/>`;
   this.h.forEach((x,i)=>{const fall=this.col>-2&&i>this.col,k=i-this.col,dir=Math.sign(x-this.h[Math.max(0,this.col)])||1;
-   g+=fall?box(x+dir*k*22,y0-(i+1)*26+k*10,i,dir*k*14):box(x,y0-(i+1)*26,i)});
+   g+=fall?box(x+dir*k*22,y0-(i+1)*26+k*10,OC[i%OC.length],dir*k*14):box(x,y0-(i+1)*26,OC[i%OC.length])});
   const by=y0-(n+1)*26-50;
-  if(this.end>0&&this.col<-1)g+=box(this.fx,y0-26,n,30);
-  else if(this.end<=0&&n<N)g+=`<line x1="0" y1="0" x2="${this.x()}" y2="${by}" stroke="#ffffff66" stroke-width="2"/>`+box(this.x(),by,n);
-  if(this.slip!=null&&this.cool>0)g+=box(this.slip,y0-26,n,30);
-  for(let i=0;i<TUNE.stackShield;i++)g+=`<path transform="translate(${-190+i*50} 10) scale(1.5)" d="M0 5L14 0L28 5V17Q28 29 14 35Q0 29 0 17Z" fill="${i<this.sh?'#69b7f2':'none'}" stroke="${i<this.sh?'#fff':'#ffffff55'}" stroke-width="2.5"/>`;
+  if(this.end>0&&this.col<-1)g+=box(this.fx,y0-26,OC[n%OC.length],30);
+  else if(this.end<=0&&n<N)g+=`<line x1="0" y1="0" x2="${this.x()}" y2="${by}" stroke="#ffffff66" stroke-width="2"/>`+box(this.x(),by,OC[n%OC.length]);
   $('stk').innerHTML=g;
-  $('sts').textContent=this.cool>0||this.end>0?this.msg:`${this.gold.has(n)?'황금 선물! ':''}지금 차례: ${S.names[this.ord[this.turn]]??''} · 쌓은 선물 ${n} / ${N}`}}},
+  $('sts').textContent=this.cool>0||this.end>0?this.msg:`지금 차례: ${S.names[this.ord[this.turn]]??''} · 쌓은 선물 ${n} / ${N}`}}},
 
 ice(A,B){const N=A.length;return{dur:0,maxL:3,goal:'얼음판에 딱 맞는 인원만 올라가기 · 넘치는 순간 바로 깨짐 · 3번 성공하면 클리어',art:flake(),
  rules:['화면에 "정확히 몇 명"이 나와요. 말없이 한 명씩 올라가요',`${TUNE.iceSec}초 뒤에 딱 그 인원이면 성공! 한 명이라도 넘치거나 모자라면 하트를 잃어요`,'2번 성공하면 마지막 판은 안개! 몇 명인지 잠깐씩만 보여요'],
