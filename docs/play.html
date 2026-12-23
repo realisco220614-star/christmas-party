@@ -15,6 +15,7 @@ body{margin:0;background:#f4f1ea;color:#1b2b23;font:19px/1.5 'Noto Sans KR',syst
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:4px solid #2f7fc4;outline-offset:3px}
 #me{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px 18px;font-family:Jua;font-size:20px;color:#5d6b63}
+#rb{border:0;background:none;padding:12px 18px;margin:-12px -18px;font:inherit}
 #pad{min-height:100%;padding:56px 20px 28px;max-width:640px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;text-align:center}
 .pbig{width:min(300px,72vw);min-width:230px;aspect-ratio:1;border-radius:50%;border:0;background:var(--rd);color:#fff;font:64px Jua,sans-serif;box-shadow:0 10px 0 #8e1d18}
 .pbig:active{transform:translateY(5px);box-shadow:0 5px 0 #8e1d18}
@@ -98,12 +99,15 @@ async function enter(c){
  R=r;code=c;set=names;localStorage.setItem(SAVED,c);
  const on=(path,fn)=>{const q=R.child(path),h=s=>{fn(s.val());draw()};q.on('value',h,()=>leave('방에 들어갈 수 없어요'));subs.push(()=>q.off('value',h))};
  on('settings',v=>{if(v)set=v});
- on('seats',v=>seats=v||{});
- on('players/'+uid,v=>{me=v;if(v&&!v.online)goOnline()});    // 예전 연결이 늦게 끊기며 "꺼짐"으로 바꿔도 되돌린다
+ on('seats',v=>{seats=v||{};hold()});
+ on('players/'+uid,v=>{me=v;if(v&&!v.online)goOnline();hold()});    // 예전 연결이 늦게 끊기며 "꺼짐"으로 바꿔도 되돌린다
  on('assign/'+uid,v=>asg=v);
  on('state',v=>{if(!v){setTimeout(()=>{if(R===r)leave('방이 닫혔어요')},0);return}st=v})}
 
-function goOnline(){if(!R||!me)return;const o=R.child(`players/${uid}/online`);o.onDisconnect().set(false).catch(()=>{});o.set(true).catch(()=>{})}
+// 끊긴 사이 선생님 화면이 내 자리를 비워 뒀으면 다시 앉는다. 선생님이 일부러 푼 것이면 곧 me도 사라지므로 잠깐 기다렸다 본다
+let holdT;function hold(){clearTimeout(holdT);if(!R||!me||seats[me.idx])return;
+ holdT=setTimeout(()=>{if(R&&me&&!seats[me.idx])R.update({['seats/'+me.idx]:uid,['players/'+uid]:{...me,online:true}}).then(goOnline).catch(()=>{})},600)}
+function goOnline(){if(!R||!me||seats[me.idx]!==uid)return;const o=R.child(`players/${uid}/online`);o.onDisconnect().set(false).catch(()=>{});o.set(true).catch(()=>{})}
 function pick(i){if(picking)return;picking=true;
  R.update({['seats/'+i]:uid,['players/'+uid]:{idx:i,name:set.names[i],online:true}})
   .then(goOnline).catch(()=>{text('perr','다른 친구가 먼저 골랐어요. 다시 골라 주세요')}).finally(()=>picking=false)}
@@ -118,7 +122,9 @@ setInterval(()=>{if(R&&me&&st&&inp.gid===st.gid&&inp.taps!==sent)send()},200);
 
 function act(a,b){
  if(a[0]==='n'&&!me&&set)return pick(+a.slice(1));
- if(a==='un')return unpick();
+ if(a==='un'){ // 실수로 나가지 않게 두 번 눌러야 한다
+  if(Date.now()-(lock.un||0)<3000){lock.un=0;return unpick()}
+  lock.un=Date.now();text('unb','한 번 더 누르면 이름을 다시 골라요');setTimeout(()=>text('unb','이름을 잘못 골랐어요'),3000);return}
  if(!R||!me||!st)return;
  if(st.phase==='quiz'){if(voted||votedAt!==st.stage||(a!=='o'&&a!=='x'))return;
   voted=true;draw();const s=st.stage;
@@ -129,7 +135,7 @@ function act(a,b){
  case 'tap':if(g.open){inp.taps++;text('pm','내가 누른 횟수 '+inp.taps)}break;
  case 'bell':if(!has(g.e,me.idx)&&!has(g.d,me.idx))send('r');break;
  case 'order':if(!g.fl&&asg&&asg.pos>=g.cur)send('g');break;
- case 'stack':if(asg&&g.rdy&&g.turn===asg.pos&&lock.turn!==g.turn){lock.turn=g.turn;b.disabled=true;send('d'+g.turn)}break;
+ case 'stack':if(asg&&g.rdy&&g.turn===asg.pos&&lock.k!==g.k){lock.k=g.k;b.disabled=true;send('d'+g.k)}break;
  case 'ice':if(g.ph==='go')send((has(g.up,me.idx)?'d':'u')+g.r);break;
  case 'memo':{const c=a.split('-')[0];if((lock[c]||0)>Date.now())break;lock[c]=Date.now()+800;send(a);
   const ks=b.parentNode.querySelectorAll('button');ks.forEach(e=>e.disabled=true);setTimeout(()=>ks.forEach(e=>e.disabled=false),800);break}
@@ -139,16 +145,22 @@ pad.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
+// 오른쪽 위 방 번호를 두 번 누르면 방 코드를 다시 넣는다. 자리는 그대로 남는다
+let chg=0;$('me').addEventListener('click',e=>{if(!e.target.closest('#rb'))return;
+ if(Date.now()-chg<3000){chg=0;const c=code;if(me){const o=R.child(`players/${uid}/online`);o.onDisconnect().cancel();o.set(false).catch(()=>{})}leave();return askCode('',c)}
+ chg=Date.now();draw();setTimeout(draw,3050)});
+
 /* ---------- 화면 ---------- */
 function draw(){
  if(!R||!set||!st)return;
- $('me').innerHTML=me?`<span>${esc(me.name)}</span><span>방 ${code}</span>`:`<span></span><span>방 ${code}</span>`;
+ const rb=`<button id="rb">${Date.now()-chg<3000?'한 번 더 누르면 방 바꾸기':'방 '+code}</button>`;
+ $('me').innerHTML=me?`<span>${esc(me.name)}</span>${rb}`:`<span></span>${rb}`;
  if(me===undefined)return;
- if(!me){html('pick'+JSON.stringify([seats,set.names]),`<p class="q">내 이름을 골라요</p><div class="nmg">${set.names.map((n,i)=>`<button data-act="n${i}" ${seats[i]?'disabled':''}>${esc(n)}</button>`).join('')}</div><p class="err" id="perr" role="alert"></p>`);return}
+ if(!me){html('pick'+JSON.stringify([seats,set.names]),`<p class="q">내 이름을 골라요</p><div class="nmg">${set.names.map((n,i)=>`<button data-act="n${i}" ${seats[i]?'disabled':''}>${esc(n)}</button>`).join('')}</div><p>하던 친구는 원래 내 이름을 골라요. 잠겨 있으면 5초쯤 기다려요</p><p class="err" id="perr" role="alert"></p>`);return}
  const s=STAGES[Math.min(st.stage,6)];
  if(st.phase==='quiz')watchVote();
  switch(st.phase){
- case 'lobby':html('lobby',msg('들어왔어요!','선생님이 시작할 때까지 기다려요',star())+`<button class="link" data-act="un">이름을 잘못 골랐어요</button>`);break;
+ case 'lobby':html('lobby',msg('들어왔어요!','선생님이 시작할 때까지 기다려요',star())+`<button class="link" id="unb" data-act="un">이름을 잘못 골랐어요</button>`);break;
  case 'board':html('board'+st.stage,msg('선생님 화면을 봐요!','다음 스테이지: '+s.name));break;
  case 'intro':html('intro'+st.stage,msg(s.name,'곧 시작해요. 준비!'));break;
  case 'count':sync();html('count','<div class="pcd" id="pcd"></div>');text('pcd',String(st.cd||1));break;
@@ -170,11 +182,11 @@ function play(g){
  switch(g.key){
  case 'tap':html(k,'<button class="pbig" data-act="t">톡!</button><p class="pnote" id="pm"></p>');text('pm',g.open?'내가 누른 횟수 '+inp.taps:'잠깐! 화면을 봐요');break;
  case 'bell':html(k,'<button class="pbig gold" data-act="r">딩!</button><p class="pnote" id="pm"></p>');
-  text('pm',has(g.e,i)?'너무 빨랐어요! 이번 판은 실패':has(g.d,i)?'여러 번 눌렀어요! 이번 판은 실패':has(g.p,i)?'눌렀어요! 또 누르면 안 돼요':g.ph==='ring'?'지금 한 번만!':'종이 빛나면 딱 한 번 눌러요');break;
+  text('pm',has(g.e,i)?'너무 빨랐어요! 이번 판은 실패':has(g.d,i)?'여러 번 눌렀어요! 이번 판은 실패':has(g.p,i)?'눌렀어요! 또 누르면 안 돼요':'큰 화면을 봐요! 진짜 종이 빛날 때 딱 한 번만');break;
  case 'order':html(k,`<div class="pnum"><small>내 비밀 번호</small><b>${mine.num}</b></div><button class="pbig md" id="ob" data-act="g">내 차례!</button><p class="pnote" id="pm"></p>`);
   $('ob').disabled=g.fl||mine.pos<g.cur;text('pm',g.fl?'순서가 엉켰어요. 처음부터!':mine.pos<g.cur?'잘했어요!':'지금 누를 번호 '+g.next);break;
  case 'stack':{const h=g.end?msg('앗!','화면을 봐요'):mine.pos<g.turn?msg('내 선물 성공!','탑에 올라갔어요',gift())
-   :mine.pos===g.turn?msg('내 차례!','가운데 왔을 때 눌러요')+`<button class="pbig gold md" data-act="d" ${g.rdy?'':'disabled'}>떨어뜨<br>리기!</button>`
+   :mine.pos===g.turn?msg(g.gold?'황금 선물!':'내 차례!',g.gold?'아래 선물 한가운데에 놓으면 보호막!':'가운데 왔을 때 눌러요')+`<button class="pbig gold md" data-act="d" data-k="${g.k}" ${g.rdy?'':'disabled'}>떨어뜨<br>리기!</button>`
    :msg('기다려요',`내 순서: ${mine.pos+1}번째`)+`<p class="pnote">지금은 ${g.turn+1}번째 친구 차례</p>`;html(k+h,h);break}
  case 'ice':{html(k,'<button class="pbig md" id="ib" data-act="i"></button><p class="pnote" id="pm"></p>');const on=has(g.up,i);
   $('ib').className='pbig md '+(on?'stop':'go');$('ib').disabled=g.ph!=='go';text('ib',on?'내려오기':'올라가기');text('pm',on?'나는 지금 얼음판 위에 있어요':'나는 지금 얼음판 밖에 있어요');break}
@@ -191,8 +203,10 @@ function play(g){
 preload(['star','tree','bell','flake','gift','snowman']);
 keepAwake();
 connect().then(c=>{db=c.db;uid=c.uid;watchConnection(db,goOnline);
- const r=new URLSearchParams(location.search).get('r')||localStorage.getItem(SAVED)||'';
- return /^\d{4}$/.test(r)?enter(r):askCode()})
+ const q=new URLSearchParams(location.search).get('r')||'',s=localStorage.getItem(SAVED)||'',ok=/^\d{4}$/;
+ if(ok.test(q))return enter(q);if(!ok.test(s))return askCode();
+ // 기억해 둔 방은 만든 지 12시간 안일 때만 바로 들어간다. 지난번 방에 갇히지 않게
+ return db.ref(`rooms/${s}/createdAt`).get().then(t=>t.val()&&now()-t.val()<432e5?enter(s):askCode())})
  .catch(e=>{console.error(e);key='';html('err',msg('연결하지 못했어요','인터넷을 확인하고 새로고침해 주세요'))});
 </script>
 </body>

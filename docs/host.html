@@ -205,7 +205,7 @@ body.start .screen{border:0;border-radius:0;padding:0;min-height:100vh}
 @media(max-height:820px){.fin .end p{display:none}.fin .end .btn{padding-top:8px;padding-bottom:8px}.bossbox .mon svg{max-width:145px}}
 .mon .diz,.mon.weak .ang{display:none}.mon.weak .diz{display:block}
 /* ---------- 단계 이동 ---------- */
-header h1{font-size:clamp(22px,2vw,34px)}
+header{max-width:1560px}header h1{font-size:clamp(22px,2vw,32px)}
 #steps{display:flex;align-items:center;gap:6px;background:#0005;border-radius:16px;padding:4px}
 #steps button{border:0;border-radius:12px;min-height:44px;padding:4px 12px;background:transparent;color:var(--ink);font:18px Jua,sans-serif}
 #steps button:hover:not(:disabled){background:#ffffff22}
@@ -217,6 +217,21 @@ header h1{font-size:clamp(22px,2vw,34px)}
 @media(max-height:820px){.board{max-height:calc(100vh - 285px)}}
 @media(max-width:1400px){header{gap:8px}header h1{font-size:22px}header nav{gap:5px}header nav .ghost{padding:6px 9px;font-size:14px}.code{font-size:19px;padding:6px 11px}#steps{gap:3px}#steps button{padding:4px 9px;font-size:16px}#steps b{font-size:16px}}
 #adlg{max-width:460px}#adlg p{font-size:20px;margin:0;word-break:keep-all}
+#boff{font-style:normal;background:var(--rd);color:#fff;border-radius:99px;padding:0 7px;margin-left:5px;font-weight:700}
+#boff[hidden]{display:none}
+/* 공유: 화면 높이에 맞춰 큐알을 가장 크게 */
+#qdlg{max-width:none;width:fit-content;max-height:none;text-align:center;padding:18px 32px}
+#qdlg p{margin:0}.qh,.qc{font:clamp(20px,3.2vh,34px)/1.3 Jua,sans-serif}.qc b{font-size:1.7em;letter-spacing:.06em;color:var(--rd)}
+.qbig{width:min(58vh,80vw);margin:10px auto;background:#fff;padding:12px;border-radius:14px}.qbig svg{width:100%;height:auto;display:block}
+.qa{font-size:clamp(14px,2.2vh,22px);margin-bottom:10px!important}
+/* ---------- 게임 변형 ---------- */
+#bsnd{display:inline-grid;place-items:center}#bsnd .soff,#bsnd.off .son{display:none}#bsnd.off .soff{display:inline}#bsnd.off{opacity:.6}
+.combo{min-height:2.1em}.combo .pop{display:inline-block;color:var(--gd);font-size:1.7em;line-height:1.2;scale:var(--z);animation:pop .25s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:none}}
+.ice.fog{background-image:repeating-linear-gradient(100deg,#e9f1f8,#c3d2e0 90px,#e9f1f8 180px);background-size:360px 100%;filter:blur(1.5px);animation:fog 5s linear infinite}
+.ice.fog i{opacity:.12}@keyframes fog{to{background-position:360px 0}}
+.gfoot .santa{margin-right:auto;font-size:22px;padding:8px 20px}.gfoot{align-items:center}
+.mon.rage .ang{filter:drop-shadow(0 0 22px #ff2a1a) sepia(.5) saturate(4) hue-rotate(-42deg);animation:shake .35s infinite}
 </style>
 </head>
 <body>
@@ -224,10 +239,11 @@ header h1{font-size:clamp(22px,2vw,34px)}
 <header>
   <div><h1>크리스마스 협동 대모험</h1></div>
   <div id="steps" role="group" aria-label="단계 이동" hidden><button class="ar" data-mv="-1" aria-label="이전 단계"><svg viewBox="0 0 20 20"><path d="M15 2v16L3 10z"/></svg></button><b id="stl"></b><button data-st="0">지도</button><button data-st="1">게임</button><button data-st="2">진실게임</button><button data-st="3">선물 추첨</button><button class="ar" data-mv="1" aria-label="다음 단계"><svg viewBox="0 0 20 20"><path d="M5 2v16l12-8z"/></svg></button></div>
-  <nav><span class="code" id="hcode" hidden></span><button class="ghost" id="bstu">학생 관리</button><button class="ghost" id="bset">설정</button><button class="ghost" id="breset">처음부터</button><button class="ghost" id="bclose">방 닫기</button></nav>
+  <nav><span class="code" id="hcode" hidden></span><button class="ghost" id="bqr" hidden>공유</button><button class="ghost" id="bsnd" aria-label="효과음"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="son" d="M16 8q3 4 0 8M18.5 5.5q5.500 6.500 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="soff" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="ghost" id="bstu">학생 관리<i id="boff" hidden></i></button><button class="ghost" id="bset">설정</button><button class="ghost" id="breset">처음부터</button><button class="ghost" id="bclose">방 닫기</button></nav>
 </header>
 <div class="wrap"><section id="main" class="screen"><div class="res"><h2>방을 준비하고 있어요…</h2></div></section></div>
 
+<dialog id="qdlg" aria-label="학생 입장 큐알"><p class="qh">태블릿 카메라로 찍으면 바로 들어와요</p><div class="qbig" id="qimg"></div><p class="qc">방 코드 <b id="qcode"></b></p><p class="qa" id="qaddr"></p><button class="btn" id="qx">닫기</button></dialog>
 <dialog id="dlg">
   <h2>설정</h2>
   <h3>학생 이름 (한 줄에 한 명, 최대 30명)</h3>
@@ -253,6 +269,7 @@ header h1{font-size:clamp(22px,2vw,34px)}
 <script src="vendor/qrcode.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js"></script>
+<script src="sound.js"></script>
 <script src="host-games.js"></script>
 <script>
 const NODES=[[80,372],[210,296],[350,370],[490,300],[430,172],[580,104],[735,150],[790,290],[925,372]];
@@ -272,8 +289,9 @@ function boardHtml(){
  <g><image href="img/tree.webp" x="${gx-45}" y="${gy-62}" width="90" height="90"/><text x="${gx}" y="${gy+48}" text-anchor="middle" font-size="22" fill="#d93a32" stroke="#fff" stroke-width="5" paint-order="stroke">GOAL</text></g>
  <g id="tok" style="transform:translate(${tx}px,${ty}px)"><image href="img/hat.webp" x="-36" y="-96" width="72" height="72"/></g>
  </svg>`}
-const KEY='xmas-coop-v1',ROOM='xmas-coop-room',DAY=864e5;
 const BOTS=Math.max(0,parseInt(new URLSearchParams(location.search).get('bots'))||0);
+// 연습 방(?bots=숫자)은 따로 기억해서 진짜 방과 섞이지 않는다
+const KEY='xmas-coop-v1',ROOM='xmas-coop-room'+(BOTS?'-bots'+BOTS:''),DAY=864e5;
 
 /* ---------- 상태 ---------- */
 let cfg={names:Array.from({length:18},(_,i)=>`${i+1}번`),qs:[...QS]};
@@ -290,7 +308,20 @@ const quota=i=>{const n=roster().length,k=STAGES.length;return Math.floor(n/k)+(
 const isBot=u=>u.startsWith('bot-');
 // 가상 학생의 표는 스테이지마다 한 번만 정한다
 const botV=()=>{if(!botVotes[S.stage]){const p=rnd(.25,.75),v=botVotes[S.stage]={o:0,x:0};for(const _ of botIdx())v[Math.random()<p?'o':'x']++}return botVotes[S.stage]};
+const qrSvg=()=>{const q=qrcode(0,'M');q.addData(joinUrl()+'?r='+code);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
+const shortUrl=u=>u.replace(/^https?:\/\//,'').replace(/\/$/,'');
 const uidOf=i=>seats[i];
+// 자리를 잠깐 비워 둔 학생도 찾는다
+const whoOf=i=>players[seats[i]]?seats[i]:Object.keys(players).find(u=>players[u].idx===+i);
+/** 끊긴 학생의 자리는 5초 뒤 비운다. 같은 태블릿이면 저절로 다시 앉고, 다른 기기나 브라우저면 이름을 다시 고르면 이어진다. */
+const relT={},offAt={};
+// 시작하는 순간 잠깐 나가 있던 친구(1분 안)도 끼워 준다. 돌아오면 바로 이어 하고, 안 오면 차례가 저절로 넘어간다
+const members=()=>Object.keys(players).filter(u=>players[u].online||Date.now()-(offAt[u]||0)<6e4).map(u=>players[u].idx).sort((a,b)=>a-b);
+function release(){for(const u in players)if(players[u].online)delete offAt[u];else offAt[u]=offAt[u]||Date.now();
+ for(const u in relT)if(players[u]?.online!==false){clearTimeout(relT[u]);delete relT[u]}
+ for(const u in players){const p=players[u],s=seats[p.idx];if(isBot(u))continue;
+  if(s&&s!==u&&players[s]){save(R.child('players/'+u).remove());continue}   // 다른 기기로 이어받았으면 예전 기록은 지운다
+  if(!p.online&&s===u&&!relT[u])relT[u]=setTimeout(()=>{delete relT[u];if(R&&players[u]&&!players[u].online&&seats[p.idx]===u)save(R.child('seats/'+p.idx).remove())},5000)}}
 const online=()=>Object.values(players).filter(p=>p.online).map(p=>p.idx).sort((a,b)=>a-b);
 const botIdx=()=>new Set(Object.keys(players).filter(isBot).map(u=>players[u].idx));
 const joined=()=>Object.keys(players).length;
@@ -327,7 +358,7 @@ async function openRoom(){
  on('seats','value',s=>{seats=s.val()||{};people()});
  on('players','value',s=>{players=s.val()||{};people()});
  on('input','child_added',onInput);on('input','child_changed',onInput);
- $('hcode').textContent='방 코드 '+code;$('hcode').hidden=false;
+ $('hcode').textContent='방 코드 '+code;$('hcode').hidden=false;$('bqr').hidden=false;
  if(BOTS)await addBots();
  if(['intro','count','play'].includes(S.phase))H.start();
  else if(S.phase==='quiz')startQuiz();
@@ -342,7 +373,7 @@ async function addBots(){
 async function closeRoom(){
  subs.splice(0).forEach(f=>f());if(votedRef){votedRef.off();votedRef=null}
  const r=R;R=null;await r.remove();localStorage.removeItem(ROOM);
- players={};seats={};assigned={};S.phase='none';$('hcode').hidden=true;$('steps').hidden=true;
+ players={};seats={};assigned={};S.phase='none';$('hcode').hidden=true;$('bqr').hidden=true;$('steps').hidden=true;$('boff').hidden=true;
  $('main').innerHTML=`<div class="res"><div class="art">${mtree()}</div><h2>방을 닫았어요</h2><p>학생 정보와 투표 집계를 모두 지웠어요.</p><button class="btn" data-go="open">새 방 만들기</button></div>`}
 
 /* ---------- DB에 쓰기 ---------- */
@@ -364,6 +395,8 @@ function publish(ts){if(ts-pubAt<100)return;const o=gameObj(),j=JSON.stringify(o
 function assignAll(){const a={};if(S.g?.assign)for(const i of S.A){const u=uidOf(i);if(u&&!isBot(u))a[u]=S.g.assign(i)}return a}
 
 function people(){
+ if(R)release();
+ const off=Object.values(players).filter(p=>!p.online);$('boff').hidden=!off.length;$('boff').textContent=off.length;$('bstu').title=off.length?'연결이 끊긴 친구: '+off.map(p=>p.name).join(', '):'';
  if(S.phase==='lobby'){if(!S.title)view()}
  else if((S.phase==='board'||S.phase==='draw')&&!spinning){if(roster().join()!==shownRoster)view()}
  else if((S.phase==='count'||S.phase==='play')&&S.g?.assign){const a=assignAll();
@@ -385,10 +418,10 @@ function onInput(snap){
 /* ---------- 화면 ---------- */
 function joinUrl(){return location.origin+location.pathname.replace(/[^/]*$/,'')}
 function lobbyHtml(){
- const url=joinUrl(),q=qrcode(0,'M');q.addData(url+'?r='+code);q.make();
+ const url=joinUrl();
  const on=online().length,all=joined()>=N()&&on>=N();
- return`<div class="lobby"><div class="join"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div><p class="addr">태블릿으로 접속 · ${esc(url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</p><p class="rc">${code}</p></div></div>
- <div class="names">${S.names.map((n,i)=>{const p=players[seats[i]];return`<div class="seat ${p?(p.online?'on':'off'):''}">${esc(n)}</div>`}).join('')}</div>
+ return`<div class="lobby"><div class="join"><div class="qr">${qrSvg()}</div><div><p class="addr">태블릿으로 접속 · ${esc(shortUrl(url))}</p><p class="rc">${code}</p></div></div>
+ <div class="names">${S.names.map((n,i)=>{const p=players[whoOf(i)];return`<div class="seat ${p?(p.online?'on':'off'):''}">${esc(n)}</div>`}).join('')}</div>
  <div class="lfoot"><p class="say">${all?'모두 들어왔어요!':on?`${on}명 들어왔어요 · 지금 시작하면 ${on}명이 함께해요`:'친구들을 기다리고 있어요'}</p><button class="btn" data-go="begin" ${on?'':'disabled'}>시작</button></div></div>`}
 
 /* ---------- 시작 페이지 ---------- */
@@ -407,7 +440,7 @@ function view(){
  case 'board':h=boardHtml()+`<div class="bnext"><div><span class="chip">다음 · STAGE ${n}</span><h2>${st.place} — ${st.name}</h2><p>선물 받은 친구 ${Object.keys(S.got).length} / ${roster().length}명</p></div><button class="btn" data-go="start">스테이지 시작</button></div>`;break;
  case 'intro':h=`<div class="intro"><span class="chip">STAGE ${n} · ${st.place}</span><h2>${st.name}</h2><div class="art">${S.g.art}</div><ul>${S.g.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="goal">목표 · ${S.g.goal}</p><p class="hearts">${S.g.maxL===1?'기회는 단 한 번! ':''}${hearts(S.g.maxL,S.g.maxL)}</p><button class="btn" data-go="go">다 같이 시작!</button></div>`;break;
  case 'count':h=`<div class="cd" id="cd">${S.shown}</div>`;break;
- case 'play':h=`<div class="ghead"><span class="chip">STAGE ${n}</span><h2>${st.name}</h2><p>${S.g.goal}</p></div><div class="tw ${S.g.dur?'':'hide'}"><div class="timer"><i id="tbar"></i></div><span id="ttxt"></span></div><div class="hearts" id="hts"></div><div class="gbody">${S.g.main()}</div><div class="gfoot"><button class="ghost" data-go="skip">선생님: 성공 처리</button></div>`;break;
+ case 'play':h=`<div class="ghead"><span class="chip">STAGE ${n}</span><h2>${st.name}</h2><p>${S.g.goal}</p></div><div class="tw ${S.g.dur?'':'hide'}"><div class="timer"><i id="tbar"></i></div><span id="ttxt"></span></div><div class="hearts" id="hts"></div><div class="gbody">${S.g.main()}</div><div class="gfoot">${S.g.foot?S.g.foot():''}<button class="ghost" data-go="skip">선생님: 성공 처리</button></div>`;break;
  case 'result':h=S.res?.win
   ?`<div class="res"><div class="art">${S.stage===6?dizzy():star()}</div><h2>STAGE ${n} 클리어!</h2><p>${S.res.n}명이 함께 해냈어요. 이제 진실게임 시간!</p><button class="btn" data-go="quiz">진실게임으로</button></div>`
   :`<div class="res"><div class="art">${monster()}</div><h2>아깝다! 다시 한 번?</h2><p>${S.res?.hearts?'하트를 모두 잃었어요.':'시간이 다 됐어요.'} 힘을 모으면 할 수 있어요.</p><button class="btn" data-go="go">다시 도전</button><button class="ghost" data-go="quiz">그래도 다음으로</button></div>`;break;
@@ -447,22 +480,24 @@ function spin(){
  const steps=Math.ceil(24/L)*L+((pool.indexOf(w)-idx+L)%L);let sum=0;for(let k=1;k<steps;k++)sum+=(k/steps)**3;
  const slow=(3500-30*(steps-1))/sum;let s=0,prev=null;          // 멈출 때까지 약 3.5초 + 멈춘 뒤 0.5초
  const step=()=>{if(R!==room||S.phase!=='draw'){spinning=false;return}
-  if(prev)prev.classList.remove('hl');idx=(idx+1)%L;s++;const card=$('nm'+pool[idx]);card.classList.add('hl');prev=card;
+  if(prev)prev.classList.remove('hl');idx=(idx+1)%L;s++;const card=$('nm'+pool[idx]);card.classList.add('hl');prev=card;sfx('spin');
   if(s<steps)setTimeout(step,30+slow*(s/steps)**3);
-  else setTimeout(()=>{spinning=false;if(R!==room||S.phase!=='draw')return;S.got[w]=S.stage;S.winners[S.stage].push(w);setPhase('draw')},500)};
+  else setTimeout(()=>{spinning=false;if(R!==room||S.phase!=='draw')return;S.got[w]=S.stage;S.winners[S.stage].push(w);sfx('prize');setPhase('draw')},500)};
  step()}
 
-const make=()=>{S.A=online();const b=botIdx();S.B=new Set(S.A.filter(i=>b.has(i)));S.g=GAMES[STAGES[S.stage].key](S.A,S.B)};
+const make=()=>{S.A=[...new Set(members())];const b=botIdx();S.B=new Set(S.A.filter(i=>b.has(i)));S.g=GAMES[STAGES[S.stage].key](S.A,S.B);
+ S.g.away=i=>!players[seats[i]]?.online};
 const H={
  open(){openRoom().catch(fail)},
  enter(){S.title=false;view()},
  begin(){setPhase('board')},
  start(){make();S.res=null;setPhase('intro',{assign:null})},
- go(){make();if(!S.A.length){ask('접속한 학생이 없어요. 태블릿 연결을 확인해 주세요.',true);return}
-  S.g.t=0;S.g.st=null;S.g.init();S.gid=Date.now();lastIn={};S.res=null;S.cd=3;S.shown=3;
+ go(){make();if(!online().length){ask('접속한 학생이 없어요. 태블릿 연결을 확인해 주세요.',true);return}
+  S.g.t=0;S.g.st=null;S.g.init();S.gid=Date.now();lastIn={};S.res=null;S.cd=3;S.shown=3;S._l=S.g.lives;sfx('count');
   const a=assignAll();assigned={};for(const u in a){assigned[u]=true;a[u].gid=S.gid}
   setPhase('count',{assign:Object.keys(a).length?a:null})},
  skip(){if(S.g&&!S.g.st)S.g.st='win'},
+ santa(){S.g?.santa?.()},
  // 이미 공개한 질문은 다시 투표받지 않는다(표가 하나만 늘면 누구 답인지 드러난다)
  quiz(){return S.revealed[S.stage]?H.reveal():startQuiz()},
  async reveal(){
@@ -511,17 +546,19 @@ document.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.ke
 let last=performance.now();
 function loop(ts){requestAnimationFrame(loop);
  const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;
- if(S.phase==='count'){S.cd-=dt;const c=Math.max(1,Math.ceil(S.cd));if(c!==S.shown){S.shown=c;$('cd').textContent=c;save(R.child('state/cd').set(c))}
-  if(S.cd<=0){S.g.begin&&S.g.begin();setPhase('play')}}
- else if(S.phase==='play'){const g=S.g;
+ if(S.phase==='count'&&S.g){S.cd-=dt;const c=Math.max(1,Math.ceil(S.cd));if(c!==S.shown){S.shown=c;$('cd').textContent=c;sfx('count');save(R.child('state/cd').set(c))}
+  if(S.cd<=0){sfx('start');S.g.begin&&S.g.begin();setPhase('play')}}
+ else if(S.phase==='play'&&S.g){const g=S.g;
   if(!g.st){g.t+=dt;g.tick(dt);if(!g.st&&g.dur&&g.t>=g.dur+(g.grace||0)){if(g.timeout)g.timeout();else g.st='lose'}}
-  g.upd();
+  g.upd();if(g.lives<S._l&&!g.st)sfx('bad');S._l=g.lives;
   const h=hearts(Math.max(0,g.lives),g.maxL);if(h!==S._h){S._h=h;$('hts').innerHTML=h}
   if(g.dur){$('tbar').style.width=Math.max(0,1-g.t/g.dur)*100+'%';$('ttxt').textContent=Math.max(0,Math.ceil(g.dur-g.t))+'초'}
-  if(g.st){S.res={win:g.st==='win',hearts:g.lives<=0,n:S.A.length};setPhase('result',{assign:null})}
+  if(g.st){sfx(g.st);S.res={win:g.st==='win',hearts:g.lives<=0,n:S.A.length};setPhase('result',{assign:null})}
   else publish(ts)}}
 
 /* ---------- 설정 · 학생 관리 ---------- */
+const sndBtn=()=>{$('bsnd').classList.toggle('off',!SND.on);$('bsnd').title=SND.on?'효과음 켜짐':'효과음 꺼짐';$('bsnd').setAttribute('aria-pressed',SND.on)};sndBtn();
+$('bsnd').onclick=()=>{SND.on=!SND.on;localStorage.setItem('xmas-sound',SND.on?'on':'off');sndBtn();sfx('good')};
 $('bset').onclick=()=>{$('fnames').value=S.names.join('\n');$('fqs').innerHTML=STAGES.map((s,i)=>`<div class="qrow"><span>STAGE ${i+1}</span><input id="fq${i}" type="text" maxlength="120"></div>`).join('');STAGES.forEach((s,i)=>$('fq'+i).value=S.qs[i]);$('dlg').showModal()};
 $('dcancel').onclick=()=>$('dlg').close();
 $('dsave').onclick=async()=>{
@@ -533,11 +570,14 @@ $('dsave').onclick=async()=>{
  S.names=cfg.names;S.qs=cfg.qs;if(!R)return;
  if(changed){restart('lobby',{settings:cfg,seats:null,players:null,input:null});if(BOTS)addBots()}
  else{save(R.child('settings').set(cfg));if(S.phase==='quiz'||S.phase==='reveal')view()}};
-function studentList(){$('slist').innerHTML=S.names.map((n,i)=>{const p=players[seats[i]];
+function studentList(){$('slist').innerHTML=S.names.map((n,i)=>{const p=players[whoOf(i)];
  return`<div class="srow"><span><b>${esc(n)}</b> · ${p?(p.online?'접속 중':'연결 끊김'):'아직 안 들어옴'}</span>${p?`<button class="ghost" data-free="${i}">잠금 풀기</button>`:''}</div>`}).join('')}
+// 게임 중에도 언제든 입장 큐알을 크게 띄운다. 닫기 버튼이나 바깥을 누르면 닫힌다
+$('bqr').onclick=()=>{if(!R)return;$('qimg').innerHTML=qrSvg();$('qcode').textContent=code;$('qaddr').textContent=shortUrl(joinUrl());$('qdlg').showModal()};
+$('qx').onclick=()=>$('qdlg').close();$('qdlg').onclick=e=>{if(e.target===$('qdlg'))$('qdlg').close()};
 $('bstu').onclick=()=>{studentList();$('sdlg').showModal()};
 $('sclose').onclick=()=>$('sdlg').close();
-$('slist').onclick=e=>{const b=e.target.closest('[data-free]');if(!b||!R)return;const i=b.dataset.free;save(R.update({['seats/'+i]:null,['players/'+seats[i]]:null}))};
+$('slist').onclick=e=>{const b=e.target.closest('[data-free]');if(!b||!R)return;const i=b.dataset.free;save(R.update({['seats/'+i]:null,['players/'+whoOf(i)]:null}))};
 $('breset').onclick=async()=>{if(!R||S.phase==='lobby')return;if(await ask('진행과 추첨 결과를 지우고 1스테이지부터 다시 할까요? 학생들은 그대로 남아요.'))H.restart()};
 $('bclose').onclick=async()=>{if(R&&await ask('방을 닫을까요? 학생 접속이 모두 끊기고 기록이 지워져요.'))closeRoom().catch(fail)};
 
